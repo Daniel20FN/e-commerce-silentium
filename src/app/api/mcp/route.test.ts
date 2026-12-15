@@ -204,6 +204,25 @@ describe("/api/mcp", () => {
       }[] = (await list.json()).result.tools;
       expect(tools.length).toBeGreaterThan(40);
       expect(
+        tools.find((tool) => tool.name === "media_upload_image"),
+      ).toMatchObject({
+        _meta: { "openai/fileParams": ["file"] },
+        annotations: {
+          readOnlyHint: false,
+          destructiveHint: false,
+          openWorldHint: true,
+        },
+        inputSchema: {
+          required: expect.arrayContaining([
+            "file",
+            "productId",
+            "variantId",
+            "revision",
+            "expectedSha256",
+          ]),
+        },
+      });
+      expect(
         tools.find((tool) => tool.name === "media_diagnose_image"),
       ).toMatchObject({
         _meta: { "openai/fileParams": ["file"] },
@@ -247,6 +266,7 @@ describe("/api/mcp", () => {
       expect(names).toContain("catalog_get_product");
       expect(names).toContain("media_diagnose_image");
       expect(names).not.toContain("catalog_create_product");
+      expect(names).not.toContain("media_upload_image");
     });
 
     it("sends beginner-oriented instructions and advertises prompts on initialize", async () => {

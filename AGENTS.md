@@ -78,7 +78,7 @@
 
 ## Tests
 
-- ChatGPT file transfer: use only the read-only `media_diagnose_image` probe, once per file, with a read-only connection (see `docs/admin-mcp.md`). No catalog or Storage writes. Never log signed file URLs or substitute an original for an unavailable edit.
+- ChatGPT: transfer-only tests use just `media_diagnose_image`, without catalog or Storage writes. For explicitly requested native uploads use `media_upload_image` after confirming the precise target, public file access even on drafts, and the checked image. Require the diagnostic SHA-256 and current gallery revision. Verify the returned image id; never retry blindly, log signed file URLs or substitute an original for an unavailable edit. See `docs/admin-mcp.md`.
 
 - GEO/readability: see `docs/geo-readability.md`. Keep JSON-LD escaped and limited to verified public data; product offers must match the selected variant and never appear in private preview. Do not reintroduce public loading boundaries that hide content pending JS without testing raw HTML readability and navigation feedback. Security headers deliberately use a baseline CSP and same-origin frame protection; preserve stricter private Referrer-Policy and avoid claiming strict script/style CSP or changing HSTS/robots just for scanner scores.
 

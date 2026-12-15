@@ -69,7 +69,7 @@ function trustedDownload(value: string): URL {
   throw new McpToolError("validation_error", "probe_blocked_https_host");
 }
 
-async function diagnoseImage(value: string) {
+async function readImage(value: string, parts?: BlobPart[]) {
   const url = trustedDownload(value);
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 10000);
@@ -101,6 +101,7 @@ async function diagnoseImage(value: string) {
         header.set(chunk.value.subarray(0, header.length - bytes), bytes);
       bytes += chunk.value.length;
       hash.update(chunk.value);
+      if (parts) parts.push(new Uint8Array(chunk.value));
     }
     if (
       declared &&
@@ -111,7 +112,7 @@ async function diagnoseImage(value: string) {
     const mimeType = detectImageSignature(header.subarray(0, bytes));
     if (!mimeType)
       throw new McpToolError("validation_error", "unsupported_image_type");
-    return { mimeType, bytes, sha256: hash.digest("hex"), stored: false };
+    return { mimeType, bytes, sha256: hash.digest("hex") };
   } catch (error) {
     if (error instanceof McpToolError) throw error;
     throw new McpToolError(
@@ -126,21 +127,36 @@ async function diagnoseImage(value: string) {
   }
 }
 
+export const chatGptFileSchema = z.strictObject({
+  download_url: z.string().min(1).max(16384),
+  file_id: z.string().trim().min(1).max(512),
+  mime_type: z.string().optional(),
+  file_name: z.string().optional(),
+});
+
+export async function downloadApprovedImage(
+  value: string,
+  expectedSha256: string,
+): Promise<File> {
+  const parts: BlobPart[] = [];
+  const { mimeType, sha256 } = await readImage(value, parts);
+  if (sha256 !== expectedSha256)
+    throw new McpToolError("conflict", "image_digest_mismatch");
+  const extension = mimeType === "image/jpeg" ? "jpg" : mimeType.slice(6);
+  return new File(parts, `imagen.${extension}`, { type: mimeType });
+}
+
 export const mediaDiagnoseImage = defineReadTool({
   name: "media_diagnose_image",
   group: "media",
   title: "Diagnose image transfer",
   description:
-    "File transfer diagnostic v4. Only for explicit tests. Pass one native ChatGPT file (up to 5 MiB) without saving it. Returns signature type, bytes and SHA-256 or a safe rejection code. Report that code verbatim. Never invent file references or substitute a different image.",
+    "Check one native ChatGPT image (up to 5 MiB) for a transfer test or before media_upload_image. Returns signature type, bytes and SHA-256 without saving. Never invent references or substitute a different image.",
   openWorld: true,
   fileParams: ["file"],
-  inputSchema: z.strictObject({
-    file: z.strictObject({
-      download_url: z.string().min(1).max(16384),
-      file_id: z.string().trim().min(1).max(512),
-      mime_type: z.string().optional(),
-      file_name: z.string().optional(),
-    }),
+  inputSchema: z.strictObject({ file: chatGptFileSchema }),
+  handler: async ({ file }) => ({
+    ...(await readImage(file.download_url)),
+    stored: false,
   }),
-  handler: ({ file }) => diagnoseImage(file.download_url),
 });

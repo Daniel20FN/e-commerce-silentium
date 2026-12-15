@@ -44,6 +44,7 @@ const ALLOWED_TOOLS = [
   "media_prepare_upload",
   "media_restore_image",
   "media_save_gallery",
+  "media_upload_image",
   "media_upload_image_base64",
   "orders_advance",
   "orders_cancel",
@@ -107,7 +108,8 @@ describe("MCP tool registry", () => {
         expect(typeof tool.annotations.destructiveHint).toBe("boolean");
       }
       expect(tool.annotations.openWorldHint).toBe(
-        tool.name === "media_diagnose_image",
+        tool.name === "media_diagnose_image" ||
+          tool.name === "media_upload_image",
       );
     }
   });

@@ -17,7 +17,11 @@ import { adminProductLifecycleSchema } from "@/domains/admin/products/services/a
 import { z } from "zod";
 import { McpToolError } from "../mcp_errors";
 import { defineReadTool, defineWriteTool } from "../mcp_tool_types";
-import { mediaDiagnoseImage } from "./media_diagnose_image";
+import {
+  chatGptFileSchema,
+  downloadApprovedImage,
+  mediaDiagnoseImage,
+} from "./media_diagnose_image";
 
 /**
  * The whole MCP request body must stay below Vercel's 4.5 MB limit. Base64
@@ -45,6 +49,48 @@ const base64UploadInput = z.object({
 
 export const mediaTools = [
   mediaDiagnoseImage,
+  defineWriteTool({
+    name: "media_upload_image",
+    group: "media",
+    title: "Append a ChatGPT image to the gallery",
+    description:
+      "Preferred for native ChatGPT files, including edits. After explicit confirmation, append ONE checked image to a product (variantId null) or variant. Storage URL is public even on drafts. Use the exact file and expectedSha256 from media_diagnose_image and current revision from media_get_gallery. Does not publish the product. Verify the gallery before any retry.",
+    destructive: false,
+    openWorld: true,
+    fileParams: ["file"],
+    inputSchema: z.strictObject({
+      productId,
+      variantId,
+      revision: z.string().regex(/^[a-f0-9]{64}$/),
+      expectedSha256: z.string().regex(/^[a-fA-F0-9]{64}$/),
+      file: chatGptFileSchema,
+    }),
+    handler: async ({
+      productId,
+      variantId,
+      revision,
+      expectedSha256,
+      file,
+    }) => {
+      const sha256 = expectedSha256.toLowerCase();
+      const image = await downloadApprovedImage(file.download_url, sha256);
+      const gallery = await uploadCatalogImage({
+        productId,
+        variantId,
+        revision,
+        file: image,
+      });
+      return {
+        productId,
+        variantId,
+        uploadedImageId: gallery.uploadedImageId,
+        revision: gallery.revision,
+        sha256,
+        bytes: image.size,
+        mimeType: image.type,
+      };
+    },
+  }),
   defineReadTool({
     name: "media_get_gallery",
     group: "media",

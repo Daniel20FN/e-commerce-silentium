@@ -81,7 +81,7 @@ async function upload(input: unknown) {
   return { isError: result.isError === true, payload: JSON.parse(text) };
 }
 
-describe("media_upload_image_base64", () => {
+describe("MCP image uploads", () => {
   beforeEach(() => {
     jest.resetAllMocks();
     mockTx.product.findFirst.mockResolvedValue({ id: "p1" });
@@ -92,6 +92,78 @@ describe("media_upload_image_base64", () => {
     mockTx.catalogImage.updateMany.mockResolvedValue({ count: 1 });
     mockGetBucket.mockResolvedValue({ data: { public: true }, error: null });
     mockUpload.mockResolvedValue({ error: null });
+  });
+
+  describe("media_upload_image", () => {
+    const digest = createHash("sha256").update(PNG_BYTES).digest("hex");
+    const input = {
+      productId: "p1",
+      variantId: null,
+      revision: EMPTY_GALLERY_REVISION,
+      expectedSha256: digest,
+      file: {
+        file_id: "private-id",
+        download_url: "https://files.oaiusercontent.com/test?sig=secret",
+        file_name: "ignored.jpg",
+        mime_type: "image/jpeg",
+      },
+    };
+    const tool = findMcpTool("media_upload_image");
+    if (!tool) throw new Error("tool missing");
+    beforeEach(() => {
+      jest
+        .spyOn(global, "fetch")
+        .mockResolvedValue(new Response(new Uint8Array(PNG_BYTES)));
+    });
+    afterEach(() => {
+      jest.restoreAllMocks();
+    });
+
+    it("appends only the checked bytes using the detected type, without returning the reference", async () => {
+      const result = await executeMcpTool(tool, input, actor);
+      expect(result.isError).not.toBe(true);
+      expect(JSON.stringify(result)).toContain("img_1");
+      expect(JSON.stringify(result)).toContain(digest);
+      expect(JSON.stringify(result)).not.toMatch(/secret|ignored|private-id/);
+      expect(mockUpload).toHaveBeenCalledTimes(1);
+      const [, file, options] = mockUpload.mock.calls[0];
+      expect(file.name).toBe("imagen.png");
+      expect(Buffer.from(await file.arrayBuffer())).toEqual(PNG_BYTES);
+      expect(options).toMatchObject({
+        contentType: "image/png",
+        upsert: false,
+      });
+    });
+    it("rejects read-only access before downloading", async () => {
+      const result = await executeMcpTool(tool, input, {
+        ...actor,
+        scopes: ["read"],
+      });
+      expect(result.isError).toBe(true);
+      expect(fetch).not.toHaveBeenCalled();
+      expect(mockUpload).not.toHaveBeenCalled();
+    });
+    it.each([
+      [{ expectedSha256: "a".repeat(64) }, "image_digest_mismatch"],
+      [{ revision: "f".repeat(64) }, "conflict"],
+      [
+        { file: { ...input.file, download_url: "https://127.0.0.1/test" } },
+        "probe_blocked_https_host",
+      ],
+    ])(
+      "does not reserve or store on failed preconditions %#",
+      async (overrides, code) => {
+        const result = await executeMcpTool(
+          tool,
+          { ...input, ...overrides },
+          actor,
+        );
+        expect(result.isError).toBe(true);
+        expect(JSON.stringify(result)).toContain(code);
+        expect(mockTx.catalogImage.create).not.toHaveBeenCalled();
+        expect(mockUpload).not.toHaveBeenCalled();
+      },
+    );
   });
 
   it("caps the payload below Vercel's 4.5 MB request limit", () => {

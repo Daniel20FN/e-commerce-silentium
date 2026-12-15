@@ -58,6 +58,8 @@ export interface McpToolDefinition {
 }
 
 interface McpToolSpec<TSchema extends z.ZodType> {
+  fileParams?: (keyof z.output<TSchema> & string)[];
+  openWorld?: boolean;
   name: string;
   group: McpToolGroup;
   title: string;
@@ -70,8 +72,6 @@ interface McpToolSpec<TSchema extends z.ZodType> {
 }
 
 interface ReadToolSpec<TSchema extends z.ZodType> extends McpToolSpec<TSchema> {
-  fileParams?: (keyof z.output<TSchema> & string)[];
-  openWorld?: boolean;
   idempotent?: never;
   destructive?: never;
 }
@@ -121,12 +121,13 @@ export function defineWriteTool<TSchema extends z.ZodType>(
     title: spec.title,
     description: spec.description,
     scope: "write",
+    fileParams: spec.fileParams,
     annotations: {
       title: spec.title,
       readOnlyHint: false,
       destructiveHint: spec.destructive,
       idempotentHint: spec.idempotent ?? false,
-      openWorldHint: false,
+      openWorldHint: spec.openWorld ?? false,
     },
     inputSchema: spec.inputSchema,
     run: (rawInput, context) =>
