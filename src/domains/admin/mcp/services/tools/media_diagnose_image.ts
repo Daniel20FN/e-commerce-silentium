@@ -5,6 +5,27 @@ import { z } from "zod";
 import { McpToolError } from "../mcp_errors";
 import { defineReadTool } from "../mcp_tool_types";
 
+const chatGptBlobHost = "oaisdmntprnortheu.blob.core.windows.net";
+
+function validateBlobRead(url: URL): void {
+  const query = url.searchParams;
+  for (const key of ["sp", "sr", "sv", "sig", "se"]) {
+    if (query.getAll(key).length !== 1 || !query.get(key)?.trim())
+      throw new McpToolError("validation_error", "probe_missing_blob_sas");
+  }
+  if (
+    query.get("sr") !== "b" ||
+    query.get("sp") !== "r" ||
+    query.has("comp") ||
+    query.has("restype") ||
+    !/^\/[^/]+\/.+/.test(url.pathname)
+  )
+    throw new McpToolError("validation_error", "probe_invalid_blob_scope");
+  const expiry = Date.parse(query.get("se") ?? "");
+  if (!Number.isFinite(expiry) || expiry <= Date.now())
+    throw new McpToolError("validation_error", "probe_invalid_blob_expiry");
+}
+
 function trustedDownload(value: string): URL {
   const ref = value.trim();
   if (/^(?:[/\\]|[a-z]:[/\\]|file:)/i.test(ref))
@@ -25,6 +46,10 @@ function trustedDownload(value: string): URL {
   if (url.port || url.username || url.password)
     throw new McpToolError("validation_error", "probe_unsafe_authority");
   const host = url.hostname;
+  if (host === chatGptBlobHost) {
+    validateBlobRead(url);
+    return url;
+  }
   if (host === "files.openai.com" || host.endsWith(".oaiusercontent.com"))
     return url;
   const account = /^([a-z0-9]{3,24})\.blob\.core\.windows\.net$/.exec(
@@ -56,6 +81,8 @@ async function diagnoseImage(value: string) {
       signal: controller.signal,
       headers: { "Accept-Encoding": "identity" },
     });
+    if (response.status === 403 && url.hostname === chatGptBlobHost)
+      throw new McpToolError("invalid_state", "probe_blob_access_denied");
     if (response.status !== 200 || !response.body)
       throw new McpToolError("invalid_state", "file_download_failed");
     const declared = Number(response.headers.get("content-length"));
@@ -104,7 +131,7 @@ export const mediaDiagnoseImage = defineReadTool({
   group: "media",
   title: "Diagnose image transfer",
   description:
-    "File transfer diagnostic v3. Only for explicit tests. Pass one native ChatGPT file (up to 5 MiB) without saving it. Returns signature type, bytes and SHA-256 or a safe rejection code. Report that code verbatim. Never invent file references or substitute a different image.",
+    "File transfer diagnostic v4. Only for explicit tests. Pass one native ChatGPT file (up to 5 MiB) without saving it. Returns signature type, bytes and SHA-256 or a safe rejection code. Report that code verbatim. Never invent file references or substitute a different image.",
   openWorld: true,
   fileParams: ["file"],
   inputSchema: z.strictObject({

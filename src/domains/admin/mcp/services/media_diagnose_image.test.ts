@@ -4,6 +4,8 @@ import { executeMcpTool } from "./mcp_tool_runner";
 import { mediaDiagnoseImage } from "./tools/media_diagnose_image";
 
 const url = "https://files.oaiusercontent.com/test?sig=secret";
+const blobHost = "oaisdmntprnortheu.blob.core.windows.net";
+const signedBlob = `https://${blobHost}/container/photo?sp=r&sr=b&sv=2025-01-05&sig=secret&se=2099-01-01T00%3A00%3A00Z`;
 const png = Uint8Array.from([137, 80, 78, 71, 13, 10, 26, 10, 1, 2, 3]);
 function run(download_url = url, file_id = "private-id") {
   return executeMcpTool(
@@ -26,6 +28,53 @@ describe("media_diagnose_image", () => {
   });
   afterEach(() => {
     jest.restoreAllMocks();
+  });
+
+  it("uses only the exact observed Azure account and preserves the signed query", async () => {
+    jest.mocked(fetch).mockResolvedValue(new Response(png));
+    const result = await run(signedBlob);
+    expect(fetch).toHaveBeenCalledWith(
+      new URL(signedBlob),
+      expect.objectContaining({
+        redirect: "error",
+        cache: "no-store",
+        credentials: "omit",
+        headers: { "Accept-Encoding": "identity" },
+      }),
+    );
+    expect(JSON.stringify(result)).toContain(
+      createHash("sha256").update(png).digest("hex"),
+    );
+    expect(JSON.stringify(result)).not.toMatch(/secret|container|private-id/);
+  });
+  it.each([
+    [signedBlob.split("?")[0], "probe_missing_blob_sas"],
+    [signedBlob + "&sig=another", "probe_missing_blob_sas"],
+    [signedBlob.replace("sp=r", "sp=rw"), "probe_invalid_blob_scope"],
+    [signedBlob.replace("sr=b", "sr=c"), "probe_invalid_blob_scope"],
+    [signedBlob.replace("2099", "2001"), "probe_invalid_blob_expiry"],
+    [signedBlob + "&comp=list", "probe_invalid_blob_scope"],
+    [
+      signedBlob.replace(blobHost, blobHost + ".invalid"),
+      "probe_blocked_https_host",
+    ],
+    [
+      signedBlob.replace(blobHost, "other.blob.core.windows.net"),
+      "probe_azure_account_other",
+    ],
+  ])("rejects unsafe Azure downloads %#", async (value, code) => {
+    const result = JSON.stringify(await run(value));
+    expect(result).toContain(code);
+    expect(result).not.toContain("secret");
+    expect(fetch).not.toHaveBeenCalled();
+  });
+  it("reports Azure denial without disclosing its response", async () => {
+    jest
+      .mocked(fetch)
+      .mockResolvedValue(new Response("secret", { status: 403 }));
+    const result = JSON.stringify(await run(signedBlob));
+    expect(result).toContain("probe_blob_access_denied");
+    expect(result).not.toContain("secret");
   });
 
   it("reads a split signature without optional metadata and hashes the complete file", async () => {
