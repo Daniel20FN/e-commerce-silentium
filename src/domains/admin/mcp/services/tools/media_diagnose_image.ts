@@ -27,6 +27,14 @@ function trustedDownload(value: string): URL {
   const host = url.hostname;
   if (host === "files.openai.com" || host.endsWith(".oaiusercontent.com"))
     return url;
+  const account = /^([a-z0-9]{3,24})\.blob\.core\.windows\.net$/.exec(
+    host,
+  )?.[1];
+  if (account)
+    throw new McpToolError(
+      "validation_error",
+      `probe_azure_account_${account}`,
+    );
   if (host.endsWith(".blob.core.windows.net"))
     throw new McpToolError("validation_error", "probe_blocked_azure_blob");
   if (host === "chatgpt.com" || host.endsWith(".chatgpt.com"))
@@ -96,7 +104,7 @@ export const mediaDiagnoseImage = defineReadTool({
   group: "media",
   title: "Diagnose image transfer",
   description:
-    "File transfer diagnostic v2. Only for explicit tests. Pass one native ChatGPT file (up to 5 MiB) without saving it. Returns signature type, bytes and SHA-256 or a safe rejection code. Report that code verbatim. Never invent file references or substitute a different image.",
+    "File transfer diagnostic v3. Only for explicit tests. Pass one native ChatGPT file (up to 5 MiB) without saving it. Returns signature type, bytes and SHA-256 or a safe rejection code. Report that code verbatim. Never invent file references or substitute a different image.",
   openWorld: true,
   fileParams: ["file"],
   inputSchema: z.strictObject({

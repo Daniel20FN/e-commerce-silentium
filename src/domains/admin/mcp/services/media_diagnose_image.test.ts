@@ -79,8 +79,12 @@ describe("media_diagnose_image", () => {
     ["sandbox:/mnt/data/secret", "probe_sandbox_path"],
     ["file-service://secret", "probe_internal_reference"],
     [
-      "https://secret.blob.core.windows.net/a?sig=secret",
+      "https://extra.account.blob.core.windows.net/a?sig=secret",
       "probe_blocked_azure_blob",
+    ],
+    [
+      "https://qastore123.blob.core.windows.net/secret?sig=secret",
+      "probe_azure_account_qastore123",
     ],
     ["https://chatgpt.com/secret", "probe_blocked_chatgpt"],
     ["https://api.openai.com/secret", "probe_blocked_openai"],
