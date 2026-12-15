@@ -17,6 +17,7 @@ import { adminProductLifecycleSchema } from "@/domains/admin/products/services/a
 import { z } from "zod";
 import { McpToolError } from "../mcp_errors";
 import { defineReadTool, defineWriteTool } from "../mcp_tool_types";
+import { mediaDiagnoseImage } from "./media_diagnose_image";
 
 /**
  * The whole MCP request body must stay below Vercel's 4.5 MB limit. Base64
@@ -43,6 +44,7 @@ const base64UploadInput = z.object({
 });
 
 export const mediaTools = [
+  mediaDiagnoseImage,
   defineReadTool({
     name: "media_get_gallery",
     group: "media",

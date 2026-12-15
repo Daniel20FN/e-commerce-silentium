@@ -39,6 +39,7 @@ const ALLOWED_TOOLS = [
   "inventory_set_minimum",
   "media_cancel_upload",
   "media_complete_upload",
+  "media_diagnose_image",
   "media_get_gallery",
   "media_prepare_upload",
   "media_restore_image",
@@ -105,7 +106,9 @@ describe("MCP tool registry", () => {
         expect(tool.annotations.readOnlyHint).toBe(false);
         expect(typeof tool.annotations.destructiveHint).toBe("boolean");
       }
-      expect(tool.annotations.openWorldHint).toBe(false);
+      expect(tool.annotations.openWorldHint).toBe(
+        tool.name === "media_diagnose_image",
+      );
     }
   });
 

@@ -58,25 +58,26 @@ export function describeImageUpload(
   };
 }
 
+export function detectImageSignature(bytes: Uint8Array): string | null {
+  const text = new TextDecoder("ascii").decode(bytes);
+  if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff)
+    return "image/jpeg";
+  if (
+    [137, 80, 78, 71, 13, 10, 26, 10].every(
+      (value, index) => bytes[index] === value,
+    )
+  )
+    return "image/png";
+  if (text.startsWith("RIFF") && text.slice(8, 12) === "WEBP")
+    return "image/webp";
+  if (text.slice(4, 8) === "ftyp" && /avif|avis/.test(text.slice(8)))
+    return "image/avif";
+  return null;
+}
+
 export async function validateImageSignature(file: Blob): Promise<void> {
   const bytes = new Uint8Array(await file.slice(0, 64).arrayBuffer());
-  const text = new TextDecoder("ascii").decode(bytes);
-  const valid =
-    (file.type === "image/jpeg" &&
-      bytes[0] === 0xff &&
-      bytes[1] === 0xd8 &&
-      bytes[2] === 0xff) ||
-    (file.type === "image/png" &&
-      [137, 80, 78, 71, 13, 10, 26, 10].every(
-        (value, index) => bytes[index] === value,
-      )) ||
-    (file.type === "image/webp" &&
-      text.startsWith("RIFF") &&
-      text.slice(8, 12) === "WEBP") ||
-    (file.type === "image/avif" &&
-      text.slice(4, 8) === "ftyp" &&
-      /avif|avis/.test(text.slice(8)));
-  if (!valid)
+  if (detectImageSignature(bytes) !== file.type)
     throw new CatalogMediaError("validation_error", "unsupported_image_type");
 }
 

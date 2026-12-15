@@ -40,6 +40,9 @@ export function createMcpServer(actor: McpActor): Server {
       description: tool.description,
       inputSchema: { ...toolInputJsonSchema(tool), type: "object" },
       annotations: tool.annotations,
+      ...(tool.fileParams && {
+        _meta: { "openai/fileParams": tool.fileParams },
+      }),
     })),
   }));
 

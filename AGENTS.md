@@ -78,6 +78,8 @@
 
 ## Tests
 
+- ChatGPT file transfer: use only the read-only `media_diagnose_image` probe, once per file, with a read-only connection (see `docs/admin-mcp.md`). No catalog or Storage writes. Never log signed file URLs or substitute an original for an unavailable edit.
+
 - GEO/readability: see `docs/geo-readability.md`. Keep JSON-LD escaped and limited to verified public data; product offers must match the selected variant and never appear in private preview. Do not reintroduce public loading boundaries that hide content pending JS without testing raw HTML readability and navigation feedback. Security headers deliberately use a baseline CSP and same-origin frame protection; preserve stricter private Referrer-Policy and avoid claiming strict script/style CSP or changing HSTS/robots just for scanner scores.
 
 - Technical SEO: see `docs/technical-seo.md`. Only `VERCEL_ENV=production` allows indexing; previews/dev serve noindex and an empty sitemap. `src/app/sitemap.ts` caches only public URL projections for 300 seconds, never live stock/auth/admin. Keep sitemap eligibility aligned with `visibleCategories`/`publicProductWhere`, pagination canonicals aligned with the actual listing page, and `/robots.txt`/`/sitemap.xml` excluded from session middleware. The canonical origin is centralized in `seo_rules.ts`; keep it aligned with `APP_PUBLIC_URL` when changing domains.

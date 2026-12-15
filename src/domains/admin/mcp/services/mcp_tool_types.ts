@@ -46,6 +46,7 @@ export interface McpToolAnnotations {
  * the domain service, so no cast is needed to store heterogeneous tools.
  */
 export interface McpToolDefinition {
+  fileParams?: string[];
   name: string;
   group: McpToolGroup;
   title: string;
@@ -69,6 +70,8 @@ interface McpToolSpec<TSchema extends z.ZodType> {
 }
 
 interface ReadToolSpec<TSchema extends z.ZodType> extends McpToolSpec<TSchema> {
+  fileParams?: (keyof z.output<TSchema> & string)[];
+  openWorld?: boolean;
   idempotent?: never;
   destructive?: never;
 }
@@ -91,12 +94,13 @@ export function defineReadTool<TSchema extends z.ZodType>(
     title: spec.title,
     description: spec.description,
     scope: "read",
+    fileParams: spec.fileParams,
     annotations: {
       title: spec.title,
       readOnlyHint: true,
       destructiveHint: false,
       idempotentHint: true,
-      openWorldHint: false,
+      openWorldHint: spec.openWorld ?? false,
     },
     inputSchema: spec.inputSchema,
     run: (rawInput, context) =>

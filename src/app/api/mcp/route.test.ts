@@ -203,6 +203,31 @@ describe("/api/mcp", () => {
         inputSchema: { type: string };
       }[] = (await list.json()).result.tools;
       expect(tools.length).toBeGreaterThan(40);
+      expect(
+        tools.find((tool) => tool.name === "media_diagnose_image"),
+      ).toMatchObject({
+        _meta: { "openai/fileParams": ["file"] },
+        annotations: {
+          readOnlyHint: true,
+          destructiveHint: false,
+          openWorldHint: true,
+        },
+        inputSchema: {
+          required: ["file"],
+          properties: {
+            file: {
+              required: ["download_url", "file_id"],
+              additionalProperties: false,
+              properties: {
+                download_url: { type: "string" },
+                file_id: { type: "string" },
+                file_name: { type: "string" },
+                mime_type: { type: "string" },
+              },
+            },
+          },
+        },
+      });
       expect(tools.every((tool) => tool.inputSchema.type === "object")).toBe(
         true,
       );
@@ -220,6 +245,7 @@ describe("/api/mcp", () => {
         (tool: { name: string }) => tool.name,
       );
       expect(names).toContain("catalog_get_product");
+      expect(names).toContain("media_diagnose_image");
       expect(names).not.toContain("catalog_create_product");
     });
 
