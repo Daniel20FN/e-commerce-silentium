@@ -76,7 +76,13 @@ Tras desplegar, actualiza las herramientas de la conexión y comprueba que apare
 2. Pide una edición visible. Sin volver a adjuntar: «Usa únicamente media_diagnose_image con la edición que acabas de crear. Si no está disponible, indícalo sin sustituirla por el original».
 3. Repite con una imagen generada desde cero y con dos adjuntos independientes (una llamada por archivo). Para verificar la identidad, descarga la edición sin convertirla y compara su huella local (`Get-FileHash -Algorithm SHA256` en PowerShell). Una huella distinta del original no demuestra por sí sola que llegó la edición.
 
-El parámetro nativo [openai/fileParams](https://developers.openai.com/plugins/reference) recibe una referencia temporal. Solo se leen respuestas HTTPS 200 de files.openai.com o subdominios de oaiusercontent.com, sin redirecciones, hasta 5 MiB y 10 s. Si aparece `untrusted_file_origin`, revisar el proveedor antes de ampliar la lista; nunca compartir la URL firmada. La prueba comprueba firma de formato y bytes, no decodifica ni guarda imágenes ni llama a servicios de catálogo o Storage. No prueba la subida definitiva.
+El parámetro nativo [openai/fileParams](https://developers.openai.com/plugins/reference) recibe una referencia temporal. Solo se leen respuestas HTTPS 200 de files.openai.com o subdominios de oaiusercontent.com, sin redirecciones, hasta 5 MiB y 10 s. No compartir la URL firmada ni ampliar la lista sin verificar el proveedor. La prueba comprueba firma de formato y bytes, no decodifica ni guarda imágenes ni llama a servicios de catálogo o Storage. No prueba la subida definitiva.
+
+La versión 2 sustituye el rechazo genérico anterior por códigos sin datos del archivo. Todos estos rechazos ocurren **antes** de la descarga:
+
+- `probe_local_path`, `probe_sandbox_path`, `probe_internal_reference`: ruta o referencia interna, no un enlace de descarga HTTPS.
+- `probe_invalid_reference`, `probe_not_https`, `probe_unsafe_authority`: referencia no válida, protocolo no admitido o puerto no estándar/credenciales.
+- `probe_blocked_azure_blob`, `probe_blocked_chatgpt`, `probe_blocked_openai`, `probe_blocked_https_host`: HTTPS fuera de la lista permitida. La categoría no acredita la propiedad del archivo ni autoriza a ampliar la lista.
 
 ## Conectar clientes
 

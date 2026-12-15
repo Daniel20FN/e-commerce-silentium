@@ -64,14 +64,31 @@ describe("media_diagnose_image", () => {
     ]);
   });
   it.each([
-    "http://files.openai.com/a",
-    "https://127.0.0.1/",
-    "https://files.oaiusercontent.com.example.org",
-    "https://user@files.openai.com/a",
-    "https://files.openai.com:8080/a",
-    "not a URL",
-  ])("blocks %s before fetching", async (value) => {
-    expect(JSON.stringify(await run(value))).toContain("untrusted_file_origin");
+    ["http://files.openai.com/a", "probe_not_https"],
+    ["https://127.0.0.1/", "probe_blocked_https_host"],
+    [
+      "https://files.oaiusercontent.com.example.org",
+      "probe_blocked_https_host",
+    ],
+    ["https://user@files.openai.com/a", "probe_unsafe_authority"],
+    ["https://files.openai.com:8080/a", "probe_unsafe_authority"],
+    ["not a URL", "probe_invalid_reference"],
+    ["/mnt/data/secret.jpg", "probe_local_path"],
+    ["C:/secret.jpg", "probe_local_path"],
+    ["file:///secret", "probe_local_path"],
+    ["sandbox:/mnt/data/secret", "probe_sandbox_path"],
+    ["file-service://secret", "probe_internal_reference"],
+    [
+      "https://secret.blob.core.windows.net/a?sig=secret",
+      "probe_blocked_azure_blob",
+    ],
+    ["https://chatgpt.com/secret", "probe_blocked_chatgpt"],
+    ["https://api.openai.com/secret", "probe_blocked_openai"],
+  ])("blocks %s before fetching", async (value, code) => {
+    const result = JSON.stringify(await run(value));
+    expect(result).toContain(code);
+    expect(result).not.toContain(value);
+    expect(result).not.toMatch(/secret|private-id/);
     expect(fetch).not.toHaveBeenCalled();
   });
   it("requires a real file parameter shape", async () => {

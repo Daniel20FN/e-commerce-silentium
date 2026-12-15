@@ -6,21 +6,34 @@ import { McpToolError } from "../mcp_errors";
 import { defineReadTool } from "../mcp_tool_types";
 
 function trustedDownload(value: string): URL {
-  const url = URL.parse(value);
+  const ref = value.trim();
+  if (/^(?:[/\\]|[a-z]:[/\\]|file:)/i.test(ref))
+    throw new McpToolError("validation_error", "probe_local_path");
+  const url = URL.parse(ref);
+  if (!url)
+    throw new McpToolError("validation_error", "probe_invalid_reference");
+  if (url.protocol === "sandbox:")
+    throw new McpToolError("validation_error", "probe_sandbox_path");
   if (
-    !url ||
-    url.protocol !== "https:" ||
-    url.port ||
-    url.username ||
-    url.password ||
-    !(
-      url.hostname === "files.openai.com" ||
-      url.hostname.endsWith(".oaiusercontent.com")
+    ["file-service:", "attachment:", "sediment:", "blob:"].includes(
+      url.protocol,
     )
-  ) {
-    throw new McpToolError("validation_error", "untrusted_file_origin");
-  }
-  return url;
+  )
+    throw new McpToolError("validation_error", "probe_internal_reference");
+  if (url.protocol !== "https:")
+    throw new McpToolError("validation_error", "probe_not_https");
+  if (url.port || url.username || url.password)
+    throw new McpToolError("validation_error", "probe_unsafe_authority");
+  const host = url.hostname;
+  if (host === "files.openai.com" || host.endsWith(".oaiusercontent.com"))
+    return url;
+  if (host.endsWith(".blob.core.windows.net"))
+    throw new McpToolError("validation_error", "probe_blocked_azure_blob");
+  if (host === "chatgpt.com" || host.endsWith(".chatgpt.com"))
+    throw new McpToolError("validation_error", "probe_blocked_chatgpt");
+  if (host === "openai.com" || host.endsWith(".openai.com"))
+    throw new McpToolError("validation_error", "probe_blocked_openai");
+  throw new McpToolError("validation_error", "probe_blocked_https_host");
 }
 
 async function diagnoseImage(value: string) {
@@ -83,7 +96,7 @@ export const mediaDiagnoseImage = defineReadTool({
   group: "media",
   title: "Diagnose image transfer",
   description:
-    "Only for an explicit file transfer test. Read one ChatGPT file (up to 5 MiB) without saving it. Returns signature type, bytes and SHA-256, not visual verification. Never invent file references or substitute a different image.",
+    "File transfer diagnostic v2. Only for explicit tests. Pass one native ChatGPT file (up to 5 MiB) without saving it. Returns signature type, bytes and SHA-256 or a safe rejection code. Report that code verbatim. Never invent file references or substitute a different image.",
   openWorld: true,
   fileParams: ["file"],
   inputSchema: z.strictObject({
