@@ -95,6 +95,19 @@ it("keeps analysis separate from operational home and lookalike paths", () => {
     getAdminNavigationSections(dictionary, { role: "admin" })[0].href,
   ).toBe("/admin");
 });
+it("lists the social campaigns section for every administrator", () => {
+  for (const role of ["admin", "super_admin"] as const)
+    expect(getAdminNavigationSections(dictionary, { role })).toContainEqual({
+      href: "/admin/redes",
+      label: dictionary.admin.navigation.social,
+      section: ADMIN_ROUTE_SECTION.social,
+    });
+  expect(resolveAdminRouteMetadata("/admin/redes", dictionary)).toMatchObject({
+    section: ADMIN_ROUTE_SECTION.social,
+    navigationHref: "/admin/redes",
+    title: dictionary.admin.social.title,
+  });
+});
 it("lists the MCP agent tokens section for every administrator", () => {
   for (const role of ["admin", "super_admin"] as const)
     expect(getAdminNavigationSections(dictionary, { role })).toContainEqual({

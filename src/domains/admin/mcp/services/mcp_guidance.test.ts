@@ -364,7 +364,7 @@ describe("server instructions (D16)", () => {
 
 describe("prompts and instructions only reference real tools", () => {
   const TOOL_REFERENCE =
-    /\b(?:catalog|publication|inventory|orders|media|analysis|guide|store)_[a-z_]+\b/g;
+    /\b(?:catalog|publication|inventory|orders|media|analysis|guide|store|social)_[a-z_]+\b/g;
   const toolNames = new Set(MCP_TOOLS.map((tool) => tool.name));
   const copy = dictionary.admin.mcpPrompts;
   const texts = [

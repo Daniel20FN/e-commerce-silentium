@@ -2,6 +2,7 @@ export const ADMIN_STORAGE_IMAGE_SCOPE = {
   category: "category",
   product: "product",
   shared: "shared",
+  social: "social",
   variant: "variant",
 } as const;
 

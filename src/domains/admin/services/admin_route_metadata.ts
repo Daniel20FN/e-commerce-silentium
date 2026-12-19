@@ -30,6 +30,7 @@ export const ADMIN_ROUTE_SECTION = {
   products: "products",
   orders: "orders",
   agents: "agents",
+  social: "social",
   guide: "guide",
 } as const;
 
@@ -87,6 +88,11 @@ export function getAdminNavigationSections(
       section: ADMIN_ROUTE_SECTION.orders,
     },
     {
+      href: "/admin/redes",
+      label: dictionary.admin.navigation.social,
+      section: ADMIN_ROUTE_SECTION.social,
+    },
+    {
       href: "/admin/agentes",
       label: dictionary.admin.navigation.agents,
       section: ADMIN_ROUTE_SECTION.agents,
@@ -140,6 +146,14 @@ export function resolveAdminRouteMetadata(
       description: dictionary.admin.orders.description,
       matches: (path) =>
         path === "/admin/pedidos" || path.startsWith("/admin/pedidos/"),
+    },
+    {
+      href: "/admin/redes",
+      navigationHref: "/admin/redes",
+      section: ADMIN_ROUTE_SECTION.social,
+      title: dictionary.admin.social.title,
+      description: dictionary.admin.social.description,
+      matches: (path) => path === "/admin/redes",
     },
     {
       href: "/admin/agentes",

@@ -431,24 +431,25 @@ model CatalogCost {
 }
 
 model CatalogImage {
-  id             String             @id @default(cuid())
+  id             String                @id @default(cuid())
   productId      String
   variantId      String?
-  product        Product            @relation(fields: [productId], references: [id], onDelete: Cascade)
-  variant        ProductVariant?    @relation(fields: [variantId, productId], references: [id, productId], onDelete: Cascade)
+  product        Product               @relation(fields: [productId], references: [id], onDelete: Cascade)
+  variant        ProductVariant?       @relation(fields: [variantId, productId], references: [id, productId], onDelete: Cascade)
   bucket         String
   path           String
   publicUrl      String
   fileName       String
   contentType    String
   size           Int
-  altText        String             @default("")
-  position       Int                @default(0)
-  status         CatalogImageStatus @default(pending)
+  altText        String                @default("")
+  position       Int                   @default(0)
+  status         CatalogImageStatus    @default(pending)
   uploadRevision String?
   deletedAt      DateTime?
-  createdAt      DateTime           @default(now())
-  updatedAt      DateTime           @updatedAt
+  createdAt      DateTime              @default(now())
+  updatedAt      DateTime              @updatedAt
+  socialImages   SocialCampaignImage[]
 
   @@unique([productId, bucket, path])
   @@index([bucket, path])
@@ -702,4 +703,45 @@ model LegalConsentEvent {
 
   @@unique([userId, requestId, purpose])
   @@index([userId, occurredAt])
+}
+
+enum SocialCampaignImageSource {
+  upload
+  catalog
+}
+
+/// Private planning data for the weekly social media routine. A campaign groups
+/// the photos and the written guidance for one Colombia calendar week.
+model SocialCampaign {
+  id        String                @id @default(cuid())
+  name      String
+  /// Monday of the campaign week (Colombia calendar), stored as a plain date.
+  weekStart DateTime              @db.Date
+  guidance  String                @default("")
+  deletedAt DateTime?
+  createdAt DateTime              @default(now())
+  updatedAt DateTime              @updatedAt
+  images    SocialCampaignImage[]
+
+  @@index([deletedAt, weekStart])
+}
+
+model SocialCampaignImage {
+  id             String                    @id @default(cuid())
+  campaignId     String
+  campaign       SocialCampaign            @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  source         SocialCampaignImageSource
+  /// Set only for photos chosen from a product gallery.
+  catalogImageId String?
+  catalogImage   CatalogImage?             @relation(fields: [catalogImageId], references: [id], onDelete: SetNull)
+  /// Storage location, set only for photos uploaded to the campaign.
+  bucket         String?
+  path           String?
+  publicUrl      String
+  fileName       String
+  position       Int                       @default(0)
+  createdAt      DateTime                  @default(now())
+
+  @@unique([campaignId, catalogImageId])
+  @@index([campaignId, position])
 }

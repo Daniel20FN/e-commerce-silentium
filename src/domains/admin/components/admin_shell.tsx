@@ -12,6 +12,7 @@ import { createAdminTheme } from "@/domains/admin/services/admin_theme";
 import type { CurrentUserDto } from "@/domains/auth/types/current_user";
 import {
   BarChartOutlined,
+  CampaignOutlined,
   CategoryOutlined,
   ChevronLeft,
   ChevronRight,
@@ -166,6 +167,7 @@ export function AdminShell({
     [ADMIN_ROUTE_SECTION.products]: <Inventory2Outlined />,
     [ADMIN_ROUTE_SECTION.orders]: <ReceiptLongOutlined />,
     [ADMIN_ROUTE_SECTION.agents]: <SmartToyOutlined />,
+    [ADMIN_ROUTE_SECTION.social]: <CampaignOutlined />,
     [ADMIN_ROUTE_SECTION.guide]: <MenuBookOutlined />,
   };
 

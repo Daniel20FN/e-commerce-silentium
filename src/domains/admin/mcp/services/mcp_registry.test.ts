@@ -61,6 +61,7 @@ const ALLOWED_TOOLS = [
   "publication_restore",
   "publication_trash",
   "publication_unpublish",
+  "social_list_campaigns",
   "store_overview",
 ];
 

@@ -11,7 +11,8 @@ export type McpToolGroup =
   | "media"
   | "analysis"
   | "guide"
-  | "store";
+  | "store"
+  | "social";
 
 /**
  * Handlers receive exactly the audit actor the admin panel passes to services

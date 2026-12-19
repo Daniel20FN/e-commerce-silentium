@@ -9,6 +9,7 @@ import { inventoryTools } from "./tools/inventory_tools";
 import { mediaTools } from "./tools/media_tools";
 import { orderTools } from "./tools/order_tools";
 import { publicationTools } from "./tools/publication_tools";
+import { socialTools } from "./tools/social_tools";
 import { storeTools } from "./tools/store_tools";
 
 /**
@@ -24,6 +25,7 @@ export const MCP_TOOLS: readonly McpToolDefinition[] = [
   ...analysisTools,
   ...guideTools,
   ...storeTools,
+  ...socialTools,
 ];
 
 export function findMcpTool(name: string): McpToolDefinition | undefined {
