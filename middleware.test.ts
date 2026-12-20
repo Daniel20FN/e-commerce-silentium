@@ -74,6 +74,10 @@ describe("auth middleware", () => {
     const matcher = new RegExp(`^${config.matcher[0]}$`);
     expect(matcher.test("/sitemap.xml")).toBe(false);
     expect(matcher.test("/robots.txt")).toBe(false);
+    // Install manifests are public and fetched without cookies.
+    expect(matcher.test("/manifest.webmanifest")).toBe(false);
+    expect(matcher.test("/panel.webmanifest")).toBe(false);
+    expect(matcher.test("/admin/panel.webmanifest-other")).toBe(true);
     expect(matcher.test("/productos/sitemap.xml-example")).toBe(true);
     expect(matcher.test("/api/account")).toBe(true);
     // MCP authenticates with Bearer tokens only: it never touches session cookies.

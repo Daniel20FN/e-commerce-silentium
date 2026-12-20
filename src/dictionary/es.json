@@ -328,6 +328,11 @@
       "resultsTitle": "Productos",
       "searchHint": "Busca en todos los resultados de esta sección.",
       "applySort": "Aplicar"
+    },
+    "install": {
+      "name": "Silentium",
+      "shortName": "Silentium",
+      "description": "Descubre las colecciones de Silentium, elige tus productos y consulta sus variantes, precios y disponibilidad."
     }
   },
   "general": {
@@ -2330,6 +2335,11 @@
           "related": ["publicacion", "inventario", "pedidos"]
         }
       ]
+    },
+    "install": {
+      "name": "Silentium · Panel",
+      "shortName": "Panel",
+      "description": "Panel de administración de la tienda Silentium."
     }
   },
   "legal": {

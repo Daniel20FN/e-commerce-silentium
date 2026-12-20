@@ -20,6 +20,10 @@ export const metadata: Metadata = {
     template: getDictionary("es").storefront.titleTemplate,
   },
   description: getDictionary("es").storefront.brandDescription,
+  appleWebApp: {
+    capable: true,
+    title: getDictionary("es").storefront.install.shortName,
+  },
 };
 
 export const viewport: Viewport = {
