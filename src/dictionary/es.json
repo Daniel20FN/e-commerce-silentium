@@ -1813,7 +1813,10 @@
         "storage_upload_failed": "No se pudo guardar la foto. Inténtalo de nuevo.",
         "social_piece_not_found": "Esta pieza ya no existe.",
         "social_piece_image_not_found": "Esa imagen ya no está en la pieza.",
-        "social_piece_image_limit": "La pieza ya tiene el máximo de imágenes."
+        "social_piece_image_limit": "La pieza ya tiene el máximo de imágenes.",
+        "social_reminders_unavailable": "Los avisos todavía no están configurados en el servidor.",
+        "social_reminders_no_device": "Activa primero los avisos en este dispositivo.",
+        "social_reminders_send_failed": "No se pudo enviar el aviso. Inténtalo de nuevo en un momento."
       },
       "tabs": {
         "label": "Secciones de Redes",
@@ -1897,6 +1900,42 @@
           "cancel": "Cancelar",
           "confirm": "Eliminar",
           "success": "Pieza eliminada"
+        },
+        "preview": {
+          "title": "Vista previa",
+          "note": "Así se verá en Instagram, de forma aproximada.",
+          "username": "silentium.hogar",
+          "previous": "Imagen anterior",
+          "next": "Imagen siguiente",
+          "position": "Imagen {current} de {total}",
+          "more": "más",
+          "less": "menos",
+          "empty": "Sube imágenes para ver cómo quedará.",
+          "storyReply": "Enviar mensaje"
+        }
+      },
+      "reminders": {
+        "enable": "Activar avisos",
+        "enabled": "Avisos activados",
+        "disable": "Desactivar avisos",
+        "test": "Enviar aviso de prueba",
+        "menuLabel": "Avisos de publicación",
+        "helper": "Te avisamos en este dispositivo 10 minutos antes de la hora de cada pieza que siga sin publicar.",
+        "unsupported": "Este navegador no admite avisos. En iPhone, instala primero el panel en la pantalla de inicio y ábrelo desde ahí.",
+        "denied": "Los avisos están bloqueados para esta web. Permítelos en los ajustes del navegador o del teléfono y vuelve a intentarlo.",
+        "unavailable": "Los avisos todavía no están configurados en el servidor.",
+        "feedback": {
+          "enabled": "Avisos activados en este dispositivo.",
+          "disabled": "Avisos desactivados en este dispositivo.",
+          "testSent": "Aviso de prueba enviado. Debería llegar en unos segundos.",
+          "failed": "No se pudieron activar los avisos. Inténtalo de nuevo."
+        },
+        "notification": {
+          "title": "En 10 minutos: {title}",
+          "body": "{type} · {time}. Toca para abrir la pieza y guardar sus imágenes.",
+          "bodyDraft": "{type} · {time}. Sigue en borrador. Toca para abrirla.",
+          "testTitle": "Avisos de Redes activados",
+          "testBody": "Así te avisaremos 10 minutos antes de cada publicación."
         }
       }
     },

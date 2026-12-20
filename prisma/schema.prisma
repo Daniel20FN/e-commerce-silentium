@@ -52,24 +52,25 @@ enum ProductStatus {
 }
 
 model User {
-  id                 String                @id @default(cuid())
-  supabaseAuthUserId String?               @unique
-  email              String                @unique
-  role               UserRole              @default(customer)
-  status             UserStatus            @default(pending_profile)
-  emailVerifiedAt    DateTime?
-  phoneVerifiedAt    DateTime?
-  lastLoginAt        DateTime?
-  createdAt          DateTime              @default(now())
-  updatedAt          DateTime              @updatedAt
-  profile            UserProfile?
-  addresses          UserAddress[]
-  preferences        UserPreference?
-  legalConsents      LegalConsentEvent[]
-  invitations        AdminUserInvitation[]
-  mcpAccessTokens    McpAccessToken[]
-  mcpOAuthGrants     McpOAuthGrant[]
-  mcpOAuthCodes      McpOAuthCode[]
+  id                      String                   @id @default(cuid())
+  supabaseAuthUserId      String?                  @unique
+  email                   String                   @unique
+  role                    UserRole                 @default(customer)
+  status                  UserStatus               @default(pending_profile)
+  emailVerifiedAt         DateTime?
+  phoneVerifiedAt         DateTime?
+  lastLoginAt             DateTime?
+  createdAt               DateTime                 @default(now())
+  updatedAt               DateTime                 @updatedAt
+  profile                 UserProfile?
+  addresses               UserAddress[]
+  preferences             UserPreference?
+  legalConsents           LegalConsentEvent[]
+  invitations             AdminUserInvitation[]
+  mcpAccessTokens         McpAccessToken[]
+  mcpOAuthGrants          McpOAuthGrant[]
+  mcpOAuthCodes           McpOAuthCode[]
+  socialPushSubscriptions SocialPushSubscription[]
 
   @@index([email])
   @@index([role])
@@ -761,20 +762,22 @@ enum SocialPieceStatus {
 /// one feed post, with its final images in order. Nothing is published from
 /// here: a person downloads the images and posts them by hand.
 model SocialPiece {
-  id            String             @id @default(cuid())
-  type          SocialPieceType
-  status        SocialPieceStatus  @default(draft)
-  title         String
+  id             String             @id @default(cuid())
+  type           SocialPieceType
+  status         SocialPieceStatus  @default(draft)
+  title          String
   /// Text of the post; empty for stories.
-  caption       String             @default("")
+  caption        String             @default("")
   /// Planned day and time in the Colombia calendar, stored without a timezone.
-  scheduledDate DateTime           @db.Date
-  scheduledTime String
-  publishedAt   DateTime?
-  deletedAt     DateTime?
-  createdAt     DateTime           @default(now())
-  updatedAt     DateTime           @updatedAt
-  images        SocialPieceImage[]
+  scheduledDate  DateTime           @db.Date
+  scheduledTime  String
+  publishedAt    DateTime?
+  /// When the "publish in 10 minutes" reminder went out; cleared if the piece is rescheduled.
+  reminderSentAt DateTime?
+  deletedAt      DateTime?
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+  images         SocialPieceImage[]
 
   @@index([deletedAt, scheduledDate])
 }
@@ -791,4 +794,18 @@ model SocialPieceImage {
   createdAt DateTime    @default(now())
 
   @@index([pieceId, position])
+}
+
+/// A browser or installed app that asked for publishing reminders. Private.
+model SocialPushSubscription {
+  id            String    @id @default(cuid())
+  userId        String
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  endpoint      String    @unique
+  p256dh        String
+  auth          String
+  createdAt     DateTime  @default(now())
+  lastSuccessAt DateTime?
+
+  @@index([userId])
 }

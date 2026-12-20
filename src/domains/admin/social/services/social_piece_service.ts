@@ -108,6 +108,11 @@ export async function updateSocialPiece(
   return prisma.$transaction(async (tx) => {
     const current = await loadPiece(tx, pieceId);
     const published = input.status === SOCIAL_PIECE_STATUS.published;
+    const rescheduled =
+      (input.scheduledDate !== undefined &&
+        input.scheduledDate !== fromDbDate(current.scheduledDate)) ||
+      (input.scheduledTime !== undefined &&
+        input.scheduledTime !== current.scheduledTime);
     const piece = await tx.socialPiece.update({
       where: { id: pieceId },
       data: {
@@ -120,6 +125,8 @@ export async function updateSocialPiece(
         ...(input.scheduledTime !== undefined
           ? { scheduledTime: input.scheduledTime }
           : {}),
+        // A piece moved to another moment is announced again.
+        ...(rescheduled ? { reminderSentAt: null } : {}),
         ...(input.status !== undefined
           ? {
               status: input.status,

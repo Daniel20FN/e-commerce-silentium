@@ -36,7 +36,10 @@ export type SocialCampaignErrorCode =
   | "social_piece_upload_missing"
   | "unsupported_image_type"
   | "file_too_large"
-  | "storage_upload_failed";
+  | "storage_upload_failed"
+  | "social_reminders_unavailable"
+  | "social_reminders_no_device"
+  | "social_reminders_send_failed";
 
 export class SocialCampaignError extends Error {
   constructor(

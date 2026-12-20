@@ -38,3 +38,14 @@ export interface SocialPieceUpdateParams
   extends Partial<SocialPieceCreateParams> {
   status?: SocialPieceStatus;
 }
+
+/** The browser's push subscription, as `PushSubscription.toJSON()` gives it. */
+export interface SocialReminderSubscribeParams {
+  endpoint: string;
+  p256dh: string;
+  auth: string;
+}
+
+export interface SocialReminderUnsubscribeParams {
+  endpoint: string;
+}

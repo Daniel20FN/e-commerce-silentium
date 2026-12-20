@@ -4,6 +4,10 @@ import type {
   SocialCatalogImageDto,
 } from "./social_campaign";
 import type { SocialPieceDto } from "./social_piece";
+import type {
+  SocialReminderConfigDto,
+  SocialReminderRunDto,
+} from "./social_reminder";
 
 export interface SocialCampaignsListApiResponseData {
   campaigns: SocialCampaignDto[];
@@ -53,3 +57,20 @@ export type SocialPiecesListApiResponse =
 export type SocialPieceApiResponse = ApiResponse<SocialPieceApiResponseData>;
 export type SocialPieceArchiveApiResponse =
   ApiResponse<SocialPieceArchiveApiResponseData>;
+
+export interface SocialReminderSubscriptionApiResponseData {
+  subscribed: boolean;
+}
+
+export interface SocialReminderTestApiResponseData {
+  /** Devices that accepted the sample notification. */
+  delivered: number;
+}
+
+export type SocialReminderConfigApiResponse =
+  ApiResponse<SocialReminderConfigDto>;
+export type SocialReminderSubscriptionApiResponse =
+  ApiResponse<SocialReminderSubscriptionApiResponseData>;
+export type SocialReminderTestApiResponse =
+  ApiResponse<SocialReminderTestApiResponseData>;
+export type SocialReminderRunApiResponse = ApiResponse<SocialReminderRunDto>;

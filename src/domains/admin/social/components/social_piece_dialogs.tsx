@@ -70,6 +70,7 @@ import {
   type SocialPieceStatus,
   type SocialPieceType,
 } from "../types/social_piece";
+import { SocialPiecePreview } from "./social_piece_preview";
 
 const SAVE_REQUEST_ID = "admin-social-piece-save";
 const STATUS_REQUEST_ID = "admin-social-piece-status";
@@ -520,7 +521,7 @@ export function PieceDetailDialog({
       onClose={onClose}
       fullScreen={fullScreen}
       fullWidth
-      maxWidth="md"
+      maxWidth="lg"
       aria-labelledby="social-piece-detail-title"
     >
       <DialogTitle
@@ -537,230 +538,247 @@ export function PieceDetailDialog({
         </IconButton>
       </DialogTitle>
       <DialogContent dividers>
-        <Stack spacing={2.5}>
-          <Stack
-            direction="row"
-            spacing={1}
-            alignItems="center"
-            flexWrap="wrap"
-            useFlexGap
-          >
-            <Chip size="small" label={text.types[piece.type]} />
-            <Typography>
-              {longDayLabel(piece.scheduledDate)} ·{" "}
-              {clockLabel(piece.scheduledTime)}
-            </Typography>
-            <Typography variant="body2" color="text.secondary">
-              ({text.timeNote})
-            </Typography>
-          </Stack>
-
-          <Stack spacing={1}>
-            <Typography variant="subtitle2" component="h3">
-              {text.statusLabel}
-            </Typography>
-            <ToggleButtonGroup
-              exclusive
-              size="small"
-              color="primary"
-              value={piece.status}
-              disabled={statusBusy}
-              onChange={(_event, next: SocialPieceStatus | null) =>
-                void changeStatus(next)
-              }
-              aria-label={text.statusLabel}
-              sx={{ flexWrap: "wrap" }}
+        <Stack
+          direction={{ xs: "column", md: "row" }}
+          spacing={3}
+          alignItems={{ xs: "stretch", md: "flex-start" }}
+        >
+          <Box sx={{ width: { md: 320 }, flexShrink: 0 }}>
+            <SocialPiecePreview
+              key={`${piece.id}-${piece.type}`}
+              copy={copy}
+              piece={piece}
+            />
+          </Box>
+          <Stack spacing={2.5} sx={{ flexGrow: 1, minWidth: 0 }}>
+            <Stack
+              direction="row"
+              spacing={1}
+              alignItems="center"
+              flexWrap="wrap"
+              useFlexGap
             >
-              {SOCIAL_PIECE_STATUS_VALUES.map((value) => (
-                <ToggleButton key={value} value={value}>
-                  {text.statuses[value]}
-                </ToggleButton>
-              ))}
-            </ToggleButtonGroup>
-            <Typography variant="body2" color="text.secondary">
-              {text.statusHelper}
-            </Typography>
-          </Stack>
-
-          <Stack spacing={1}>
-            <Typography variant="subtitle2" component="h3">
-              {text.imagesTitle}
-            </Typography>
-            <Typography variant="body2" color="text.secondary">
-              {text.imagesCount
-                .replace("{count}", String(piece.images.length))
-                .replace("{max}", String(SOCIAL_PIECE_MAX_IMAGES))}
-            </Typography>
-            {piece.images.length === 0 ? (
-              <Typography color="text.secondary">{text.noImages}</Typography>
-            ) : (
-              <Box
-                component="ol"
-                sx={{
-                  display: "grid",
-                  gridTemplateColumns: {
-                    xs: "repeat(3, 1fr)",
-                    sm: "repeat(4, 1fr)",
-                    md: "repeat(5, 1fr)",
-                  },
-                  gap: 1,
-                  p: 0,
-                  m: 0,
-                  listStyle: "none",
-                }}
-              >
-                {piece.images.map((image, index) => {
-                  const position = String(index + 1);
-                  return (
-                    <Box
-                      component="li"
-                      key={image.id}
-                      sx={{
-                        position: "relative",
-                        aspectRatio: isStory ? "9 / 16" : "4 / 5",
-                        borderRadius: 1,
-                        overflow: "hidden",
-                        bgcolor: "action.hover",
-                      }}
-                    >
-                      <Box
-                        component="a"
-                        href={image.publicUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        aria-label={text.actions.openImage.replace(
-                          "{position}",
-                          position,
-                        )}
-                        sx={{ display: "block", width: "100%", height: "100%" }}
-                      >
-                        <Box
-                          component="img"
-                          src={image.publicUrl}
-                          alt={text.imageAlt
-                            .replace("{position}", position)
-                            .replace("{title}", piece.title)}
-                          loading="lazy"
-                          sx={{
-                            width: "100%",
-                            height: "100%",
-                            objectFit: "cover",
-                            display: "block",
-                          }}
-                        />
-                      </Box>
-                      <Box
-                        aria-hidden
-                        sx={{
-                          position: "absolute",
-                          top: 4,
-                          left: 4,
-                          minWidth: 22,
-                          px: 0.5,
-                          borderRadius: 1,
-                          bgcolor: "background.paper",
-                          typography: "caption",
-                          fontWeight: 700,
-                          textAlign: "center",
-                        }}
-                      >
-                        {position}
-                      </Box>
-                      <IconButton
-                        size="small"
-                        aria-label={text.actions.removeImage.replace(
-                          "{position}",
-                          position,
-                        )}
-                        disabled={upload !== null}
-                        onClick={() => void removeImage(image)}
-                        sx={{
-                          position: "absolute",
-                          top: 2,
-                          right: 2,
-                          bgcolor: "background.paper",
-                          "&:hover": { bgcolor: "background.paper" },
-                        }}
-                      >
-                        <Close fontSize="small" />
-                      </IconButton>
-                    </Box>
-                  );
-                })}
-              </Box>
-            )}
-            {upload && (
-              <Stack
-                direction="row"
-                spacing={1}
-                alignItems="center"
-                role="status"
-              >
-                <CircularProgress size={18} />
-                <Typography variant="body2">
-                  {text.feedback.uploading
-                    .replace("{current}", String(upload.current))
-                    .replace("{total}", String(upload.total))}
-                </Typography>
-              </Stack>
-            )}
-            {filesFailed && (
-              <Alert severity="warning">{text.feedback.saveFailed}</Alert>
-            )}
-            <Stack direction={{ xs: "column", sm: "row" }} spacing={1}>
-              <Button
-                variant="contained"
-                startIcon={<SaveAltOutlined />}
-                disabled={piece.images.length === 0 || !files}
-                onClick={() => void saveImages()}
-              >
-                {piece.images.length > 0 && !files && !filesFailed
-                  ? text.preparing
-                  : text.actions.saveImages}
-              </Button>
-              <Button
-                variant="outlined"
-                startIcon={<AddPhotoAlternateOutlined />}
-                disabled={full || upload !== null}
-                onClick={() => fileInput.current?.click()}
-              >
-                {text.actions.upload}
-              </Button>
-              <input
-                ref={fileInput}
-                type="file"
-                accept={ACCEPTED_IMAGE_TYPES}
-                multiple
-                hidden
-                onChange={filesChosen}
-              />
+              <Chip size="small" label={text.types[piece.type]} />
+              <Typography>
+                {longDayLabel(piece.scheduledDate)} ·{" "}
+                {clockLabel(piece.scheduledTime)}
+              </Typography>
+              <Typography variant="body2" color="text.secondary">
+                ({text.timeNote})
+              </Typography>
             </Stack>
-          </Stack>
 
-          {(!isStory || piece.caption) && (
             <Stack spacing={1}>
               <Typography variant="subtitle2" component="h3">
-                {text.captionTitle}
+                {text.statusLabel}
               </Typography>
-              <Typography
-                color={piece.caption ? "text.primary" : "text.secondary"}
-                sx={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}
+              <ToggleButtonGroup
+                exclusive
+                size="small"
+                color="primary"
+                value={piece.status}
+                disabled={statusBusy}
+                onChange={(_event, next: SocialPieceStatus | null) =>
+                  void changeStatus(next)
+                }
+                aria-label={text.statusLabel}
+                sx={{ flexWrap: "wrap" }}
               >
-                {piece.caption || text.noCaption}
+                {SOCIAL_PIECE_STATUS_VALUES.map((value) => (
+                  <ToggleButton key={value} value={value}>
+                    {text.statuses[value]}
+                  </ToggleButton>
+                ))}
+              </ToggleButtonGroup>
+              <Typography variant="body2" color="text.secondary">
+                {text.statusHelper}
               </Typography>
-              {piece.caption && (
-                <Box>
-                  <Button
-                    variant="outlined"
-                    startIcon={<ContentCopyOutlined />}
-                    onClick={() => void copyCaption()}
-                  >
-                    {text.actions.copyCaption}
-                  </Button>
+            </Stack>
+
+            <Stack spacing={1}>
+              <Typography variant="subtitle2" component="h3">
+                {text.imagesTitle}
+              </Typography>
+              <Typography variant="body2" color="text.secondary">
+                {text.imagesCount
+                  .replace("{count}", String(piece.images.length))
+                  .replace("{max}", String(SOCIAL_PIECE_MAX_IMAGES))}
+              </Typography>
+              {piece.images.length === 0 ? (
+                <Typography color="text.secondary">{text.noImages}</Typography>
+              ) : (
+                <Box
+                  component="ol"
+                  sx={{
+                    display: "grid",
+                    gridTemplateColumns: {
+                      xs: "repeat(3, 1fr)",
+                      sm: "repeat(4, 1fr)",
+                      md: "repeat(5, 1fr)",
+                    },
+                    gap: 1,
+                    p: 0,
+                    m: 0,
+                    listStyle: "none",
+                  }}
+                >
+                  {piece.images.map((image, index) => {
+                    const position = String(index + 1);
+                    return (
+                      <Box
+                        component="li"
+                        key={image.id}
+                        sx={{
+                          position: "relative",
+                          aspectRatio: isStory ? "9 / 16" : "4 / 5",
+                          borderRadius: 1,
+                          overflow: "hidden",
+                          bgcolor: "action.hover",
+                        }}
+                      >
+                        <Box
+                          component="a"
+                          href={image.publicUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          aria-label={text.actions.openImage.replace(
+                            "{position}",
+                            position,
+                          )}
+                          sx={{
+                            display: "block",
+                            width: "100%",
+                            height: "100%",
+                          }}
+                        >
+                          <Box
+                            component="img"
+                            src={image.publicUrl}
+                            alt={text.imageAlt
+                              .replace("{position}", position)
+                              .replace("{title}", piece.title)}
+                            loading="lazy"
+                            sx={{
+                              width: "100%",
+                              height: "100%",
+                              objectFit: "cover",
+                              display: "block",
+                            }}
+                          />
+                        </Box>
+                        <Box
+                          aria-hidden
+                          sx={{
+                            position: "absolute",
+                            top: 4,
+                            left: 4,
+                            minWidth: 22,
+                            px: 0.5,
+                            borderRadius: 1,
+                            bgcolor: "background.paper",
+                            typography: "caption",
+                            fontWeight: 700,
+                            textAlign: "center",
+                          }}
+                        >
+                          {position}
+                        </Box>
+                        <IconButton
+                          size="small"
+                          aria-label={text.actions.removeImage.replace(
+                            "{position}",
+                            position,
+                          )}
+                          disabled={upload !== null}
+                          onClick={() => void removeImage(image)}
+                          sx={{
+                            position: "absolute",
+                            top: 2,
+                            right: 2,
+                            bgcolor: "background.paper",
+                            "&:hover": { bgcolor: "background.paper" },
+                          }}
+                        >
+                          <Close fontSize="small" />
+                        </IconButton>
+                      </Box>
+                    );
+                  })}
                 </Box>
               )}
+              {upload && (
+                <Stack
+                  direction="row"
+                  spacing={1}
+                  alignItems="center"
+                  role="status"
+                >
+                  <CircularProgress size={18} />
+                  <Typography variant="body2">
+                    {text.feedback.uploading
+                      .replace("{current}", String(upload.current))
+                      .replace("{total}", String(upload.total))}
+                  </Typography>
+                </Stack>
+              )}
+              {filesFailed && (
+                <Alert severity="warning">{text.feedback.saveFailed}</Alert>
+              )}
+              <Stack direction={{ xs: "column", sm: "row" }} spacing={1}>
+                <Button
+                  variant="contained"
+                  startIcon={<SaveAltOutlined />}
+                  disabled={piece.images.length === 0 || !files}
+                  onClick={() => void saveImages()}
+                >
+                  {piece.images.length > 0 && !files && !filesFailed
+                    ? text.preparing
+                    : text.actions.saveImages}
+                </Button>
+                <Button
+                  variant="outlined"
+                  startIcon={<AddPhotoAlternateOutlined />}
+                  disabled={full || upload !== null}
+                  onClick={() => fileInput.current?.click()}
+                >
+                  {text.actions.upload}
+                </Button>
+                <input
+                  ref={fileInput}
+                  type="file"
+                  accept={ACCEPTED_IMAGE_TYPES}
+                  multiple
+                  hidden
+                  onChange={filesChosen}
+                />
+              </Stack>
             </Stack>
-          )}
+
+            {(!isStory || piece.caption) && (
+              <Stack spacing={1}>
+                <Typography variant="subtitle2" component="h3">
+                  {text.captionTitle}
+                </Typography>
+                <Typography
+                  color={piece.caption ? "text.primary" : "text.secondary"}
+                  sx={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}
+                >
+                  {piece.caption || text.noCaption}
+                </Typography>
+                {piece.caption && (
+                  <Box>
+                    <Button
+                      variant="outlined"
+                      startIcon={<ContentCopyOutlined />}
+                      onClick={() => void copyCaption()}
+                    >
+                      {text.actions.copyCaption}
+                    </Button>
+                  </Box>
+                )}
+              </Stack>
+            )}
+          </Stack>
         </Stack>
       </DialogContent>
       <DialogActions sx={{ flexWrap: "wrap", gap: 1 }}>

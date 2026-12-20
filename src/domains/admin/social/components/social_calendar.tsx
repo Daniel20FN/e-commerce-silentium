@@ -35,8 +35,21 @@ import {
   PieceFormDialog,
   SOCIAL_PIECE_STATUS_COLOR,
 } from "./social_piece_dialogs";
+import { SocialRemindersControl } from "./social_reminders_control";
 
 const LIST_REQUEST_ID = "admin-social-pieces-list";
+/** Same query name the reminder notification uses for its link. */
+const LINKED_PIECE_PARAM = "pieza";
+
+/** Reads the piece a notification pointed at, once, and tidies the address. */
+function takeLinkedPieceId(): string | null {
+  const url = new URL(window.location.href);
+  const pieceId = url.searchParams.get(LINKED_PIECE_PARAM);
+  if (!pieceId) return null;
+  url.searchParams.delete(LINKED_PIECE_PARAM);
+  window.history.replaceState(null, "", `${url.pathname}${url.search}`);
+  return pieceId;
+}
 
 type CalendarDialog =
   | { kind: "detail"; pieceId: string }
@@ -170,6 +183,10 @@ export function SocialCalendar({ copy }: { copy: SocialCopy }) {
         setToday(result.today);
         setMonth(result.month);
         setLoadFailed(false);
+        // A reminder notification links straight to its piece.
+        const linked = takeLinkedPieceId();
+        if (linked && result.pieces.some((item) => item.id === linked))
+          setDialog({ kind: "detail", pieceId: linked });
       })
       .catch((error: unknown) => {
         if (!active || (error instanceof Error && error.name === "AbortError"))
@@ -240,15 +257,22 @@ export function SocialCalendar({ copy }: { copy: SocialCopy }) {
         <Typography color="text.secondary" sx={{ maxWidth: 720 }}>
           {text.intro}
         </Typography>
-        <Button
-          variant="contained"
-          startIcon={<Add />}
-          disabled={!month}
-          onClick={() => setDialog({ kind: "create", date: defaultDate })}
+        <Stack
+          direction={{ xs: "column", sm: "row" }}
+          spacing={1}
+          alignItems={{ xs: "stretch", sm: "flex-start" }}
           sx={{ flexShrink: 0 }}
         >
-          {text.newPiece}
-        </Button>
+          <SocialRemindersControl copy={copy} />
+          <Button
+            variant="contained"
+            startIcon={<Add />}
+            disabled={!month}
+            onClick={() => setDialog({ kind: "create", date: defaultDate })}
+          >
+            {text.newPiece}
+          </Button>
+        </Stack>
       </Stack>
 
       <Stack direction="row" spacing={1} alignItems="center">

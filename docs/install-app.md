@@ -3,9 +3,9 @@
 La web se puede añadir a la pantalla de inicio del móvil como si fuera una app.
 Son dos apps distintas en el mismo dominio:
 
-| App | Se instala desde | Abre en | Icono |
-| --- | --- | --- | --- |
-| Silentium | cualquier página pública | `/` | luna marrón sobre fondo claro |
+| App               | Se instala desde             | Abre en  | Icono                         |
+| ----------------- | ---------------------------- | -------- | ----------------------------- |
+| Silentium         | cualquier página pública     | `/`      | luna marrón sobre fondo claro |
 | Silentium · Panel | cualquier página de `/admin` | `/admin` | luna clara sobre fondo marrón |
 
 - Android (Chrome): menú ⋮ → «Añadir a pantalla de inicio» o «Instalar app».
@@ -30,3 +30,7 @@ Son dos apps distintas en el mismo dominio:
 - `next-pwa` sigue en `next.config.ts` desde la plantilla inicial, pero no
   genera nada con la compilación actual (Turbopack): `/sw.js` no existe en
   producción.
+
+## Avisos
+
+El panel registra `public/panel-sw.js` únicamente cuando alguien activa los avisos de publicación en «Redes». Ese service worker solo muestra notificaciones: no intercepta peticiones ni guarda nada en caché. Ver `docs/admin-social.md`.

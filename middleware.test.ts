@@ -78,6 +78,11 @@ describe("auth middleware", () => {
     expect(matcher.test("/manifest.webmanifest")).toBe(false);
     expect(matcher.test("/panel.webmanifest")).toBe(false);
     expect(matcher.test("/admin/panel.webmanifest-other")).toBe(true);
+    // The push worker is a public static file and the reminder run
+    // authenticates with its own secret, never with cookies.
+    expect(matcher.test("/panel-sw.js")).toBe(false);
+    expect(matcher.test("/api/social/reminders/run")).toBe(false);
+    expect(matcher.test("/api/social/reminders/run-other")).toBe(true);
     expect(matcher.test("/productos/sitemap.xml-example")).toBe(true);
     expect(matcher.test("/api/account")).toBe(true);
     // MCP authenticates with Bearer tokens only: it never touches session cookies.
