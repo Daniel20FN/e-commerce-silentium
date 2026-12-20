@@ -745,3 +745,50 @@ model SocialCampaignImage {
   @@unique([campaignId, catalogImageId])
   @@index([campaignId, position])
 }
+
+enum SocialPieceType {
+  story
+  post
+}
+
+enum SocialPieceStatus {
+  draft
+  scheduled
+  published
+}
+
+/// Private publishing calendar for social media. A piece is one story set or
+/// one feed post, with its final images in order. Nothing is published from
+/// here: a person downloads the images and posts them by hand.
+model SocialPiece {
+  id            String             @id @default(cuid())
+  type          SocialPieceType
+  status        SocialPieceStatus  @default(draft)
+  title         String
+  /// Text of the post; empty for stories.
+  caption       String             @default("")
+  /// Planned day and time in the Colombia calendar, stored without a timezone.
+  scheduledDate DateTime           @db.Date
+  scheduledTime String
+  publishedAt   DateTime?
+  deletedAt     DateTime?
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+  images        SocialPieceImage[]
+
+  @@index([deletedAt, scheduledDate])
+}
+
+model SocialPieceImage {
+  id        String      @id @default(cuid())
+  pieceId   String
+  piece     SocialPiece @relation(fields: [pieceId], references: [id], onDelete: Cascade)
+  bucket    String
+  path      String
+  publicUrl String
+  fileName  String
+  position  Int         @default(0)
+  createdAt DateTime    @default(now())
+
+  @@index([pieceId, position])
+}

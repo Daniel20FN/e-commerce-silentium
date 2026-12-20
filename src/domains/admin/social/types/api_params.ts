@@ -1,4 +1,5 @@
 import type { SocialCampaignScope } from "./social_campaign";
+import type { SocialPieceStatus, SocialPieceType } from "./social_piece";
 
 export interface SocialCampaignsListParams {
   scope?: SocialCampaignScope;
@@ -18,4 +19,22 @@ export interface SocialCampaignCatalogImagesParams {
 
 export interface SocialCatalogImagesListParams {
   search?: string;
+}
+
+export interface SocialPiecesListParams {
+  /** `YYYY-MM`; the current Colombia month when omitted. */
+  month?: string;
+}
+
+export interface SocialPieceCreateParams {
+  type: SocialPieceType;
+  title: string;
+  caption: string;
+  scheduledDate: string;
+  scheduledTime: string;
+}
+
+export interface SocialPieceUpdateParams
+  extends Partial<SocialPieceCreateParams> {
+  status?: SocialPieceStatus;
 }

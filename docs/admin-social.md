@@ -1,4 +1,4 @@
-# Redes: campañas semanales
+# Redes: calendario y campañas semanales
 
 `/admin/redes` es el planificador de contenido para Instagram. El responsable de
 la tienda crea campañas (por ejemplo «Campaña de Navidad»), elige a qué semana
@@ -6,6 +6,37 @@ pertenecen, escribe indicaciones y añade fotos. La rutina semanal de redes lee
 esas campañas para decidir qué publicaciones e historias preparar.
 
 Esta sección solo guarda la planificación: no publica ni programa nada.
+
+La pantalla tiene dos pestañas: **Calendario** (qué toca publicar cada día) y
+**Campañas** (las fotos e indicaciones de las que salen esas piezas).
+
+## Calendario de piezas
+
+Una pieza es una tanda de historias o una publicación del feed, con sus imágenes
+finales en orden, su día y hora de Colombia, y su texto. El panel no publica:
+una persona abre la pieza, guarda las imágenes en el móvil y las sube desde la
+app de Instagram. Se hace así porque Instagram reduce la calidad de las
+historias que recibe por publicación automática.
+
+- `SocialPiece`: `type` (`story` o `post`), `status` (`draft`, `scheduled`,
+  `published`), `title` (1–80), `caption` (hasta 2200), `scheduledDate` (fecha
+  sin hora), `scheduledTime` (`HH:MM`, 24 h, hora de Colombia), `publishedAt` y
+  borrado lógico. `SocialPieceImage`: archivo en Storage con `position`; máximo
+  10 por pieza.
+- Estados: **Borrador** (recién preparada), **Programada** (aprobada por una
+  persona) y **Publicada** (la marca quien la sube; el panel no lo detecta).
+  `publishedAt` se fija al marcarla y se borra si vuelve a otro estado.
+- Las imágenes se guardan **tal cual**, sin reducir ni recodificar
+  (`SOCIAL_PIECE_MAX_IMAGE_BYTES`, 4 MB, bajo el límite de 4,5 MB de Vercel). No
+  reutilizar `prepare_social_photo.ts` aquí: es para fotos de campaña.
+- «Guardar imágenes» (`save_social_images.ts`) descarga los archivos originales
+  y, en móviles, abre la hoja de compartir del sistema para guardarlos en la
+  galería; en ordenador los descarga. Los archivos se piden antes del toque
+  porque el móvil solo abre esa hoja dentro del gesto.
+- La vista es una rejilla mensual de lunes a domingo desde `md` y una lista por
+  días en móvil (`social_month.ts` calcula las semanas visibles).
+- Ambas tablas son privadas (RLS, sin permisos para `anon` ni `authenticated`).
+  Migración `20261220000000_social_pieces`; aplicarla antes de publicar.
 
 ## Modelo
 
@@ -51,15 +82,20 @@ Todas exigen sesión de admin o superadmin activo y, en escrituras, mismo origen
 - `DELETE /api/admin/social/campaigns/[id]/images/[imageId]`
 - `POST /api/admin/social/campaigns/[id]/catalog-images`
 - `GET /api/admin/social/catalog-images` (`search` por nombre de producto)
+- `GET/POST /api/admin/social/pieces` (`month`: `YYYY-MM`; por defecto el mes
+  actual de Colombia; devuelve los días visibles en la rejilla)
+- `PATCH/DELETE /api/admin/social/pieces/[id]`
+- `POST /api/admin/social/pieces/[id]/images` (multipart, un archivo)
+- `DELETE /api/admin/social/pieces/[id]/images/[imageId]`
 
 ## Conector MCP
 
 `social_list_campaigns` (solo lectura) devuelve las campañas de una o varias
 semanas con sus indicaciones y la URL pública de cada foto. No hay herramientas
-de escritura para campañas.
+de escritura para campañas ni herramientas para piezas todavía.
 
 ## Pruebas
 
-`npm run test:file -- src/domains/admin/social` cubre las reglas de semana y las
-validaciones. No hay suite de integración; no crear campañas de prueba contra la
+`npm run test:file -- src/domains/admin/social` cubre las reglas de semana y de mes y
+las validaciones. No hay suite de integración; no crear campañas de prueba contra la
 base compartida sin archivarlas después.

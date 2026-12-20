@@ -3,6 +3,7 @@ import type {
   SocialCampaignDto,
   SocialCatalogImageDto,
 } from "./social_campaign";
+import type { SocialPieceDto } from "./social_piece";
 
 export interface SocialCampaignsListApiResponseData {
   campaigns: SocialCampaignDto[];
@@ -30,3 +31,25 @@ export type SocialCampaignArchiveApiResponse =
   ApiResponse<SocialCampaignArchiveApiResponseData>;
 export type SocialCatalogImagesApiResponse =
   ApiResponse<SocialCatalogImagesApiResponseData>;
+
+export interface SocialPiecesListApiResponseData {
+  /** Month shown, `YYYY-MM`. */
+  month: string;
+  /** Today in the Colombia calendar, `YYYY-MM-DD`. */
+  today: string;
+  pieces: SocialPieceDto[];
+}
+
+export interface SocialPieceApiResponseData {
+  piece: SocialPieceDto;
+}
+
+export interface SocialPieceArchiveApiResponseData {
+  id: string;
+}
+
+export type SocialPiecesListApiResponse =
+  ApiResponse<SocialPiecesListApiResponseData>;
+export type SocialPieceApiResponse = ApiResponse<SocialPieceApiResponseData>;
+export type SocialPieceArchiveApiResponse =
+  ApiResponse<SocialPieceArchiveApiResponseData>;
