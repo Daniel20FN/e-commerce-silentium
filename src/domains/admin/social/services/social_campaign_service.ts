@@ -30,7 +30,13 @@ export type SocialCampaignErrorCode =
   | "social_catalog_image_unavailable"
   | "social_piece_not_found"
   | "social_piece_image_not_found"
-  | "social_piece_image_limit";
+  | "social_piece_image_limit"
+  | "social_piece_not_draft"
+  | "social_piece_upload_invalid"
+  | "social_piece_upload_missing"
+  | "unsupported_image_type"
+  | "file_too_large"
+  | "storage_upload_failed";
 
 export class SocialCampaignError extends Error {
   constructor(

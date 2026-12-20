@@ -55,6 +55,10 @@ async function loadPiece(
   return piece;
 }
 
+export async function getSocialPiece(pieceId: string): Promise<SocialPieceDto> {
+  return toPieceDto(await loadPiece(prisma, pieceId));
+}
+
 /** Pieces planned on any day visible in the month grid, in calendar order. */
 export async function listSocialPiecesForMonth(
   month: string,
@@ -166,6 +170,9 @@ export async function addSocialPieceImage(
 ): Promise<SocialPieceDto> {
   return prisma.$transaction(async (tx) => {
     const piece = await loadPiece(tx, pieceId);
+    // Registering the same stored file twice is a retry, not a new image.
+    if (piece.images.some((item) => item.path === image.path))
+      return toPieceDto(piece);
     if (piece.images.length >= SOCIAL_PIECE_MAX_IMAGES)
       throw new SocialCampaignError("social_piece_image_limit", 409);
     const lastPosition = piece.images.at(-1)?.position ?? -1;

@@ -61,7 +61,14 @@ const ALLOWED_TOOLS = [
   "publication_restore",
   "publication_trash",
   "publication_unpublish",
+  "social_archive_piece",
+  "social_complete_piece_image",
+  "social_create_piece",
   "social_list_campaigns",
+  "social_list_pieces",
+  "social_prepare_piece_image",
+  "social_remove_piece_image",
+  "social_update_piece",
   "store_overview",
 ];
 
@@ -81,6 +88,8 @@ const DESTRUCTIVE_TOOLS = [
   "publication_archive",
   "publication_trash",
   "publication_unpublish",
+  "social_archive_piece",
+  "social_remove_piece_image",
 ];
 
 describe("MCP tool registry", () => {

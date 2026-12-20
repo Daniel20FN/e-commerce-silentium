@@ -90,9 +90,20 @@ Todas exigen sesión de admin o superadmin activo y, en escrituras, mismo origen
 
 ## Conector MCP
 
-`social_list_campaigns` (solo lectura) devuelve las campañas de una o varias
-semanas con sus indicaciones y la URL pública de cada foto. No hay herramientas
-de escritura para campañas ni herramientas para piezas todavía.
+- `social_list_campaigns` (lectura): campañas de una o varias semanas con sus
+  indicaciones y la URL pública de cada foto. No hay escritura de campañas.
+- `social_list_pieces` (lectura): piezas del calendario de un mes.
+- `social_create_piece`: crea una pieza siempre como borrador.
+- `social_update_piece`, `social_remove_piece_image`, `social_archive_piece`:
+  solo sobre piezas en borrador (`social_piece_not_draft` en otro caso). Ninguna
+  herramienta cambia el estado: aprobar y marcar como publicada es de personas.
+- `social_prepare_piece_image` + `social_complete_piece_image`: subida directa a
+  Storage con enlace firmado de un solo uso (`social_piece_upload.ts`). El
+  servidor elige la ubicación (`catalog/social/pieza-<id>/…`); el agente envía
+  los bytes con un `PUT` fuera de MCP y al completar se descarga el objeto, se
+  comprueba que es JPEG, PNG o WebP de hasta 8 MB y se registra. Un archivo
+  inválido se borra. Repetir la llamada con la misma ruta no duplica la imagen.
+  Los bytes no pasan por la app, así que no les afecta el límite de 4,5 MB.
 
 ## Pruebas
 
