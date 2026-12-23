@@ -34,3 +34,7 @@ Son dos apps distintas en el mismo dominio:
 ## Avisos
 
 El panel registra `public/panel-sw.js` únicamente cuando alguien activa los avisos de publicación en «Redes». Ese service worker solo muestra notificaciones: no intercepta peticiones ni guarda nada en caché. Ver `docs/admin-social.md`.
+
+## Botón «Descargar app» del panel
+
+La cabecera del panel muestra «Descargar app» (`admin_install_button.tsx`). En Chrome y Edge abre el diálogo de instalación del navegador, que se guarda al cargar la página (`admin_install_prompt.ts`, evento `beforeinstallprompt`). En Safari, Firefox o cuando el navegador no ofrece ese diálogo, el botón explica los pasos manuales. Se oculta cuando el panel ya se abre como app instalada. Los textos están en `admin.install`.

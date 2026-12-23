@@ -2378,7 +2378,17 @@
     "install": {
       "name": "Silentium · Panel",
       "shortName": "Panel",
-      "description": "Panel de administración de la tienda Silentium."
+      "description": "Panel de administración de la tienda Silentium.",
+      "button": "Descargar app",
+      "dialogTitle": "Instalar el panel en este dispositivo",
+      "dialogIntro": "El panel se añade a la pantalla de inicio y se abre como una app, sin la barra del navegador. Sigue los pasos de tu dispositivo:",
+      "androidTitle": "Android (Chrome)",
+      "androidSteps": "Abre el menú ⋮ del navegador y elige «Instalar app» o «Añadir a pantalla de inicio».",
+      "iphoneTitle": "iPhone o iPad (Safari)",
+      "iphoneSteps": "Pulsa Compartir y elige «Añadir a pantalla de inicio».",
+      "desktopTitle": "Ordenador (Chrome o Edge)",
+      "desktopSteps": "Pulsa el icono de instalar que aparece al final de la barra de direcciones.",
+      "close": "Entendido"
     }
   },
   "legal": {

@@ -1,5 +1,6 @@
 "use client";
 
+import { AdminInstallButton } from "@/domains/admin/components/admin_install_button";
 import { contextualGuideHref } from "@/domains/admin/guide/services/guide_content";
 import {
   ADMIN_ROUTE_SECTION,
@@ -227,6 +228,7 @@ export function AdminShell({
               alignItems="center"
               flexShrink={0}
             >
+              <AdminInstallButton copy={dictionary.admin.install} />
               {activeRoute.section !== ADMIN_ROUTE_SECTION.guide && (
                 <Tooltip
                   title={
