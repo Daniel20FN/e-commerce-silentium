@@ -403,7 +403,7 @@ export function SocialCampaignsPage({ copy }: { copy: SocialCopy }) {
   const weeks = [...new Set(campaigns?.map((item) => item.weekStart) ?? [])];
 
   return (
-    <Stack spacing={3} sx={{ maxWidth: 1100 }}>
+    <Stack spacing={3} sx={{ minWidth: 0 }}>
       <Stack
         direction={{ xs: "column", sm: "row" }}
         spacing={2}

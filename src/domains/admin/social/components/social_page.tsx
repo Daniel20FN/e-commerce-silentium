@@ -23,7 +23,7 @@ export function SocialPage({ copy }: { copy: SocialCopy }) {
   const [tab, setTab] = useState<SocialTab>(SOCIAL_TAB.calendar);
 
   return (
-    <Stack spacing={3} sx={{ maxWidth: 1100 }}>
+    <Stack spacing={3} sx={{ minWidth: 0 }}>
       <Tabs
         value={tab}
         onChange={(_event, next: string) => {

@@ -424,7 +424,7 @@ export function SocialCalendar({ copy }: { copy: SocialCopy }) {
                     aria-label={text.dayLabel.replace("{day}", label)}
                     spacing={0.5}
                     sx={{
-                      minHeight: 112,
+                      minHeight: { md: 112, lg: 132, xl: 156 },
                       p: 0.75,
                       borderTop: index >= 7 ? 1 : 0,
                       borderLeft: index % 7 === 0 ? 0 : 1,
